@@ -18,6 +18,7 @@
  */
 
 #include "include/alim.h"
+#include "alim_internal.h"
 
 static const char *TAG = "ALIM_TASK";
 

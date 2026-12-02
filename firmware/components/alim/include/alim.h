@@ -20,18 +20,7 @@
 #ifndef ARIDLINK_ALIM_H
 #define ARIDLINK_ALIM_H
 
-// includes
-#include "esp_crt_bundle.h"
-#include "esp_err.h"
-#include "esp_http_client.h"
-#include "esp_log.h"
-
-// yes this is a development authorization header i'll remove this very soon
-// TODO: Obviously remove this shit lmao
-#define ALIM_AUTHORIZATION_HEADER_DEV "Basic MzUxNDQwMTc0NTEzNzMyOmY3YjkzMzVjNDVjYzgyNWJhZDgyNGY2MmNlNmNmNzQ3ZjY2NzkyNjUyNzU0NDEzYzU4MjVhYmQ2N2Y3MWM5N2I5YzhiZmM0YzhhZThhZWEwNzk3Y2FmNjhlZGNkMDJmODc5Y2I2NzY0YWM2OTk4OThmOThiMWRiMWNhNGU2YTA5"
-
-// function definitions
-esp_err_t fetch_schedule_from_alim(const char *auth_header, char *out_buf,
-                                   size_t out_buf_size, unsigned int *status_code);
+// func definitions
+void fetch_task(void *pvParameters);
 
 #endif // ARIDLINK_ALIM_H
