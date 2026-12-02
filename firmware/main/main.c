@@ -17,14 +17,14 @@
  * along with AridLink 1 Firmware. If not, see <https://www.gnu.org/licenses/>.f
  */
 
-#include "lte.h"
+#include "alim.h"
 #include "driver/gpio.h"
 #include "esp_app_desc.h"
 #include "esp_event.h"
 #include "esp_log.h"
 #include "esp_netif.h"
 #include "esp_sntp.h"
-#include "fetch_task.h"
+#include "lte.h"
 #include "memlog.h"
 #include "nvs_flash.h"
 #include "portmacro.h"
