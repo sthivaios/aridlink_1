@@ -1,8 +1,6 @@
 set(srcs
         "main.c"
-        "scheduler.c"
         "fetch_task.c"
-        "alim.c"
 )
 
 if(CONFIG_MEMLOG_TASK_ENABLED)
