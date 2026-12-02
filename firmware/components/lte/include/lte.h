@@ -19,6 +19,7 @@
 
 #ifndef ARIDLINK_LTE_H
 #define ARIDLINK_LTE_H
+#include "esp_modem_c_api_types.h"
 
 typedef enum {
   LTE_CONNECTED_SUCCESSFULLY,

@@ -25,7 +25,6 @@
 #include "esp_netif.h"
 #include "freertos/event_groups.h"
 #include "aridlink_common.h"
-#include "esp_modem_c_api_types.h"
 
 #define MAX_MODEM_CONTACT_ATTEMPTS 5
 
