@@ -17,7 +17,7 @@
  * along with AridLink 1 Firmware. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#include "alim.h"
+#include "include/alim.h"
 
 static const char *TAG = "ALIM_TASK";
 
