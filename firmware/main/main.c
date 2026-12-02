@@ -17,6 +17,7 @@
  * along with AridLink 1 Firmware. If not, see <https://www.gnu.org/licenses/>.f
  */
 
+#include "lte.h"
 #include "driver/gpio.h"
 #include "esp_app_desc.h"
 #include "esp_event.h"
@@ -24,7 +25,6 @@
 #include "esp_netif.h"
 #include "esp_sntp.h"
 #include "fetch_task.h"
-#include "lte.h"
 #include "memlog.h"
 #include "nvs_flash.h"
 #include "portmacro.h"
@@ -40,11 +40,10 @@ static TaskHandle_t scheduler_task_handle = nullptr;
 // ReSharper disable once CppUseInternalLinkage <-- make CLion shut up about
 // making this func static
 void app_main(void) {
-  ESP_LOGI(
-      TAG,
-      "AridLink 1 Firmware starting... | fw v%s | idf %s | built %s %s",
-      esp_app_get_description()->version, esp_get_idf_version(), __DATE__,
-      __TIME__);
+  ESP_LOGI(TAG,
+           "AridLink 1 Firmware starting... | fw v%s | idf %s | built %s %s",
+           esp_app_get_description()->version, esp_get_idf_version(), __DATE__,
+           __TIME__);
 
   // set modem gpio direction
   gpio_set_direction(GPIO_NUM_4, GPIO_MODE_OUTPUT);
@@ -55,7 +54,7 @@ void app_main(void) {
   valve_control_init();
 
   // Initialize NVS stuff
-  ESP_LOGI(TAG, "Attempting to initialise NVS shit");
+  ESP_LOGI(TAG, "Initializing NVS...");
   esp_err_t ret = nvs_flash_init();
   if (ret == ESP_ERR_NVS_NO_FREE_PAGES ||
       ret == ESP_ERR_NVS_NEW_VERSION_FOUND) {
@@ -68,11 +67,8 @@ void app_main(void) {
   setenv("TZ", "UTC", 1);
   tzset();
 
-  // init schedule mutex
-  schedule_mutex_init();
-
   // init network interface stuff
-  ESP_LOGI(TAG, "Attempting to init network interface shit");
+  ESP_LOGI(TAG, "Initializing networking...");
   esp_netif_init();
   esp_event_loop_create_default();
   lte_init();
