@@ -1,6 +1,5 @@
 set(srcs
         "main.c"
-        "fetch_task.c"
 )
 
 if(CONFIG_MEMLOG_TASK_ENABLED)

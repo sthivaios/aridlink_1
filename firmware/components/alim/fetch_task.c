@@ -17,15 +17,8 @@
  * along with AridLink 1 Firmware. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#include "fetch_task.h"
-
-#include "alim.h"
-#include "esp_heap_trace.h"
-#include "esp_netif_sntp.h"
-#include "esp_task_wdt.h"
-#include "lte.h"
-#include "scheduler.h"
-#include "aridlink_common.h"
+#include "include/alim.h"
+#include "alim_internal.h"
 
 static const char *TAG = "fetch_task";
 
