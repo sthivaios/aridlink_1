@@ -25,11 +25,15 @@
 #include "cJSON.h"
 #include <time.h>
 
+// type of individual irrigation window structs
 typedef struct {
   int start_time;
   uint32_t duration_s;
   int valve_id;
 } Irrigation_Window_t;
+
+// type of parsed irrigation schedule array, with a length of 64 individual irrigation windows
+typedef Irrigation_Window_t Irrigation_Schedule_t[64];
 
 typedef enum {
   LOAD_JSON_TO_NVS_SUCCESS,
@@ -37,6 +41,7 @@ typedef enum {
   LOAD_JSON_TO_NVS_WRITE_TO_NVS_FAILED,
   LOAD_JSON_TO_NVS_OUT_OF_MEMORY
 } Load_JSON_To_NVS_Status_t;
+
 Load_JSON_To_NVS_Status_t scheduler_load_from_json_to_nvs(const char *json);
 
 
@@ -51,12 +56,9 @@ typedef enum {
 Unload_Schedule_Into_RAM_Status_t scheduler_unload_nvs_into_ram();
 
 
-time_t scheduler_parse_entry(cJSON *item, time_t now, bool tomorrow);
 void scheduler_get_next_action( void * pvParameters );
 void set_schedule_changed(bool value);
 
 void irrigation_scheduler(void *pvParameters);
-
-void schedule_mutex_init(void);
 
 #endif // ARIDLINK_SCHEDULER_H
