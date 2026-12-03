@@ -10,6 +10,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ---
 
 ## [Unreleased]
+### Changed
+- Separated parts of the firmware into ESP-IDF components (lte, alim, scheduler, valve_control, etc.)
+- Bumped required ESP-IDF version from 6.0.2 to 6.1.1
+- Cleaned up logging and reduced its verbosity
+
 
 ## [0.1.0] - 2026-10-02
 
