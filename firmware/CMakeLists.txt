@@ -11,5 +11,7 @@ execute_process(
 )
 string(REGEX REPLACE "^firmware/v" "" PROJECT_VER "${PROJECT_VER}")
 
+set(EXTRA_COMPONENT_DIRS components/development/memlog)
+
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
 project(AridLink_1_Firmware)

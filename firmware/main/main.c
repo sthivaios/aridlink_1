@@ -17,6 +17,7 @@
  * along with AridLink 1 Firmware. If not, see <https://www.gnu.org/licenses/>.f
  */
 
+#include "memlog.h"
 #include "alim.h"
 #include "driver/gpio.h"
 #include "esp_app_desc.h"
@@ -25,7 +26,6 @@
 #include "esp_netif.h"
 #include "esp_sntp.h"
 #include "lte.h"
-#include "memlog.h"
 #include "nvs_flash.h"
 #include "portmacro.h"
 #include "scheduler.h"
