@@ -11,10 +11,10 @@ import { Copy, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 
-export function DeviceKeyDialog(props: {
+export function DeviceActivationCodeDialog(props: {
   open: boolean;
   imei: string;
-  device_key: string;
+  activationCode: string;
   onOpenChange: (state: boolean) => void;
   closeDialogCallback: () => void;
 }) {
@@ -31,8 +31,7 @@ export function DeviceKeyDialog(props: {
       >
         <AlertDialogHeader>
           <AlertDialogTitle className="w-full text-center">
-            Authorization key for{" "}
-            <span className="font-bold">{props.imei}</span>
+            Activation code for <span className="font-bold">{props.imei}</span>
           </AlertDialogTitle>
         </AlertDialogHeader>
         {!warningAcknowledged ? (
@@ -43,29 +42,29 @@ export function DeviceKeyDialog(props: {
               <p>CREDENTIAL DISCLOSURE</p>
             </div>
             <p className="text-center">
-              Please acknowledge the following before viewing the device key:
+              Please acknowledge the following before viewing the activation
+              code:
             </p>
             <p className="text-center">
-              Anyone who possesses this key can act as this device. There is no
-              distinction, between you (or the device) and whoever holds it.
-            </p>
-            <p className="text-center text-lg leading-5 font-bold tracking-tight">
-              Never transmit it. Never store it. Never show it to anyone else.
-              Keep it secret.
+              The following activation code allows anyone who knows the IMEI
+              tied to it, to register as a device. Please make sure you keep it
+              safe!
             </p>
           </div>
         ) : (
           <div className="flex w-full flex-col items-center gap-2">
             <div className="relative w-full rounded-md border bg-muted px-4 py-3">
               <code className="block w-full text-center font-mono text-sm break-all">
-                {props.device_key}
+                {props.activationCode}
               </code>
               <Button
                 className="absolute right-1 bottom-1 h-min w-min p-0.5"
                 variant="outline"
                 onClick={async () => {
-                  await window.navigator.clipboard.writeText(props.device_key);
-                  toast.info("Key copied to clipboard", {
+                  await window.navigator.clipboard.writeText(
+                    props.activationCode
+                  );
+                  toast.info("Code copied to clipboard", {
                     description:
                       "Try to clear it from your clipboard once you are done.",
                   });
@@ -76,11 +75,7 @@ export function DeviceKeyDialog(props: {
             </div>
             <p className="text-center">
               You will <span className="font-bold italic">not</span> be able to
-              see this key again. Make sure to copy it now.
-            </p>
-            <p className="text-center leading-5 font-light tracking-tight italic">
-              Never transmit it. Never store it. Never show it to anyone else.
-              Keep it secret.
+              see this activation code again. Make sure to copy it now.
             </p>
           </div>
         )}
@@ -100,7 +95,7 @@ export function DeviceKeyDialog(props: {
                 props.closeDialogCallback();
               }}
             >
-              I have copied the key (close)
+              I have copied the activation code (close)
             </AlertDialogAction>
           )}
         </AlertDialogFooter>

@@ -10,6 +10,6 @@ export function get_sha256(input: string): string {
   return createHash("sha256").update(input).digest("hex");
 }
 
-export function generate_device_key(): string {
+export function generate_activation_code(): string {
   return randomBytes(64).toString("hex");
 }
