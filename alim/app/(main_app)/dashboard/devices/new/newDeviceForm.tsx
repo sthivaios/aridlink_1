@@ -14,6 +14,7 @@ import ScheduleSelector from "@/components/schedule_selector";
 import { ScheduleProfile } from "@/lib/generated/prisma/client";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 function NewDeviceForm(props: {
   CSPs: ScheduleProfile[] | null;
@@ -27,6 +28,8 @@ function NewDeviceForm(props: {
   const [assignedCSP, setAssignedCSP] = React.useState<string>("");
   const [showKey, setShowKey] = React.useState(false);
   const [key, setKey] = React.useState<string>("");
+
+  const router = useRouter();
 
   const requirements = {
     imei_confirmed: imei == confirmImei,
@@ -129,6 +132,7 @@ function NewDeviceForm(props: {
         closeDialogCallback={() => {
           setShowKey(false);
           setKey("");
+          router.push("/dashboard/devices");
         }}
       />
     </form>
