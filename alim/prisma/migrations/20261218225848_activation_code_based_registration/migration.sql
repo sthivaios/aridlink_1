@@ -1,0 +1,4 @@
+-- AlterTable
+ALTER TABLE "Device" ADD COLUMN     "activated" BOOLEAN NOT NULL DEFAULT false,
+ADD COLUMN     "activationCodeSHA256" TEXT,
+ALTER COLUMN "keySHA256" DROP NOT NULL;

@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { CancelScheduleEdit } from "@/components/cancel";
 import { Button } from "@/components/ui/button";
-import { DeviceKeyDialog } from "@/app/(main_app)/dashboard/devices/new/keyDialog";
+import { DeviceActivationCodeDialog } from "@/app/(main_app)/dashboard/devices/new/keyDialog";
 import { createDevice } from "@/app/(main_app)/dashboard/devices/new/create-device";
 import { tryCatch } from "@/lib/try-catch";
 import { toast } from "sonner";
@@ -14,6 +14,7 @@ import ScheduleSelector from "@/components/schedule_selector";
 import { ScheduleProfile } from "@/lib/generated/prisma/client";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 function NewDeviceForm(props: {
   CSPs: ScheduleProfile[] | null;
@@ -27,6 +28,8 @@ function NewDeviceForm(props: {
   const [assignedCSP, setAssignedCSP] = React.useState<string>("");
   const [showKey, setShowKey] = React.useState(false);
   const [key, setKey] = React.useState<string>("");
+
+  const router = useRouter();
 
   const requirements = {
     imei_confirmed: imei == confirmImei,
@@ -43,7 +46,7 @@ function NewDeviceForm(props: {
       toast.error(error.message);
     } else {
       toast.success("Device created successfully.");
-      setKey(data.deviceKey);
+      setKey(data.activationCode);
       setShowKey(true);
     }
   }
@@ -121,14 +124,15 @@ function NewDeviceForm(props: {
       <p className="text-sm text-muted-foreground italic">
         * Indicates required field
       </p>
-      <DeviceKeyDialog
+      <DeviceActivationCodeDialog
         open={showKey}
         imei={imei}
         onOpenChange={keyDialogOpenChange}
-        device_key={key}
+        activationCode={key}
         closeDialogCallback={() => {
           setShowKey(false);
           setKey("");
+          router.push("/dashboard/devices");
         }}
       />
     </form>

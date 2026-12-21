@@ -17,7 +17,6 @@
  * along with AridLink 1 Firmware. If not, see <https://www.gnu.org/licenses/>.f
  */
 
-#include "memlog.h"
 #include "alim.h"
 #include "driver/gpio.h"
 #include "esp_app_desc.h"
@@ -26,8 +25,10 @@
 #include "esp_netif.h"
 #include "esp_sntp.h"
 #include "lte.h"
+#include "memlog.h"
 #include "nvs_flash.h"
 #include "portmacro.h"
+#include "provisioner.h"
 #include "scheduler.h"
 #include "valve_control.h"
 
@@ -72,6 +73,14 @@ void app_main(void) {
   esp_netif_init();
   esp_event_loop_create_default();
   lte_init();
+
+  // CHECK IF PROVISIONED
+  bool provisioned_state = false;
+  Provisioning_Status_T err = get_provisioning_state(&provisioned_state);
+  if (!provisioned_state) {
+    ESP_LOGE(TAG, "UNPROVISIONED");
+    vTaskDelete(NULL);
+  }
 
 #ifdef CONFIG_MEMLOG_TASK_ENABLED
   init_telemetry_uart();

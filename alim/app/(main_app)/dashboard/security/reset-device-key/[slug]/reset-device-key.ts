@@ -1,10 +1,10 @@
 "use server";
 
-import { generate_device_key, get_sha256 } from "@/lib/utils";
+import { generate_activation_code, get_sha256 } from "@/lib/utils";
 import prisma from "@/lib/prismacilent";
 
 export async function resetDeviceKey(imei: string) {
-  const deviceKey: string = generate_device_key();
+  const deviceKey: string = generate_activation_code();
 
   const prisma_response = await prisma.device.update({
     where: {
