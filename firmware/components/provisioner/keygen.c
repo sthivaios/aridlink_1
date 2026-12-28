@@ -23,14 +23,14 @@
 #include "include/provisioner.h"
 #include "nvs.h"
 
-static const char *TAG = "provisioner_device_activator";
+static const char *TAG = "provisioner_key_generation";
 
-Provisioning_Status_T generate_login_secret_and_store_in_nvs(void) {
+Keygen_Status_T generate_login_secret_and_store_in_nvs(void) {
   ESP_LOGW(TAG, "Generating a new login secret! This will overwrite the "
                 "existing one and lock the device out of ALIM.");
 
   // cleanup values (see cleanup label)
-  Provisioning_Status_T return_value = PROVISIONING_OK;
+  Provisioning_Status_T return_value = KEYGEN_OK;
   bool nvs_opened = false;
 
   // login secret buffer
@@ -47,7 +47,7 @@ Provisioning_Status_T generate_login_secret_and_store_in_nvs(void) {
   // attempt to open nvs session
   if (nvs_open("provisioner", NVS_READWRITE, &nvs_handle) != ESP_OK) {
     ESP_LOGE(TAG, "Failed to open NVS");
-    return_value = PROVISIONING_NVS_FAILURE;
+    return_value = KEYGEN_NVS_FAILURE;
     goto cleanup;
   }
   nvs_opened = true; // mark nvs as opened so cleanup knows to close it
@@ -55,14 +55,14 @@ Provisioning_Status_T generate_login_secret_and_store_in_nvs(void) {
   // attempt to store the new login secret
   if (nvs_set_str(nvs_handle, "login_secret", login_secret) != ESP_OK) {
     ESP_LOGE(TAG, "Failed to set new login secret in NVS");
-    return_value = PROVISIONING_NVS_FAILURE;
+    return_value = KEYGEN_NVS_FAILURE;
     goto cleanup;
   }
 
   // commit changes to nvs
   if (nvs_commit(nvs_handle) != ESP_OK) {
     ESP_LOGE(TAG, "Failed to commit NVS");
-    return_value = PROVISIONING_NVS_FAILURE;
+    return_value = KEYGEN_NVS_FAILURE;
     goto cleanup;
   }
 
@@ -71,6 +71,45 @@ cleanup:
   if (nvs_opened) {
     nvs_close(nvs_handle);
   }
+
+  // return the return value
+  return return_value;
+}
+
+Keygen_Status_T retrieve_login_secret_from_nvs(char* login_secret) {
+  // cleanup values (see cleanup label)
+  Provisioning_Status_T return_value = KEYGEN_OK;
+  bool nvs_opened = false;
+
+  // login secret buffer
+  // this is double the configured size since that is in bytes, plus one more
+  // for the null terminator
+  size_t login_secret_size = CONFIG_LOGIN_SECRET_LENGTH * 2 + 1;
+
+  // create a new nvs handle
+  nvs_handle_t nvs_handle;
+
+  // attempt to open nvs session
+  if (nvs_open("provisioner", NVS_READWRITE, &nvs_handle) != ESP_OK) {
+    ESP_LOGE(TAG, "Failed to open NVS");
+    return_value = PROVISIONING_NVS_FAILURE;
+    goto cleanup;
+  }
+  nvs_opened = true; // mark nvs as opened so cleanup knows to close it
+
+  // attempt to get the login secret
+  if (nvs_get_str(nvs_handle, "login_secret", login_secret,
+    &login_secret_size) != ESP_OK) {
+    ESP_LOGE(TAG, "Failed to set new login secret in NVS");
+    return_value = PROVISIONING_NVS_FAILURE;
+    goto cleanup;
+  }
+
+  cleanup:
+    // close nvs if it was opened
+    if (nvs_opened) {
+      nvs_close(nvs_handle);
+    }
 
   // return the return value
   return return_value;
