@@ -30,6 +30,7 @@ typedef enum {
 } LTE_Connect_Status_t;
 
 esp_modem_dce_t * get_dce();
+size_t get_imei(char *out, size_t buff_len);
 LTE_Connect_Status_t lte_connect(void);
 void modem_wakeup_or_sleep(bool wakeup);
 void lte_init(void);

@@ -18,19 +18,31 @@
  */
 
 #include "lte.h"
+#include "aridlink_common.h"
 #include "driver/gpio.h"
 #include "esp_event.h"
 #include "esp_log.h"
 #include "esp_modem_api.h"
 #include "esp_netif.h"
 #include "freertos/event_groups.h"
-#include "aridlink_common.h"
 
 #define MAX_MODEM_CONTACT_ATTEMPTS 5
 
 static const char *TAG = "lte";
 static EventGroupHandle_t s_event_group;
 static const int GOT_IP_BIT = BIT0;
+
+static char imei[STANDARD_IMEI_LENGTH_W_NULTERM] = {0};
+size_t get_imei(char *out, size_t buff_len) {
+  if (!out || buff_len == 0) {
+    return 0;
+  }
+  int written = snprintf(out, buff_len, "%s", imei);
+  if (written < 0 || (size_t)written >= buff_len) {
+    return 0;
+  }
+  return (size_t)written;
+}
 
 static esp_modem_dce_t *dce;
 esp_modem_dce_t *get_dce() { return dce; }
@@ -44,7 +56,8 @@ static void on_ip_event(void *arg, esp_event_base_t base, int32_t event_id,
   }
 }
 
-// this little function is uh potentially very stupid im not sure if im doing this right
+// this little function is uh potentially very stupid im not sure if im doing
+// this right
 static signed int convert_rssi_to_dbm(const int rssi) {
   if (rssi == 31) {
     return -51;
@@ -111,9 +124,9 @@ LTE_Connect_Status_t lte_connect(void) {
 
   // buffer to store the imei in
   ESP_LOGD(TAG, "Create IMEI char buffer");
-  char imei[32];
 
-  // try to connect to the modem module itself with a MAX_MODEM_CONTACT_ATTEMPTS limit
+  // try to connect to the modem module itself with a MAX_MODEM_CONTACT_ATTEMPTS
+  // limit
   ESP_LOGI(TAG, "Attempting to connect to the modem...");
   int modem_contact_attempts = 0;
   while (esp_modem_get_imei(dce, imei) == ESP_FAIL) {
@@ -142,8 +155,9 @@ LTE_Connect_Status_t lte_connect(void) {
 
   // wait for modem to get ip or timeout at 10s
   ESP_LOGD(TAG, "Waiting for IP...");
-  const EventBits_t bits = xEventGroupWaitBits(
-      s_event_group, GOT_IP_BIT, pdFALSE, pdFALSE, pdMS_TO_TICKS(ARIDLINK_SEC_TO_MS(10)));
+  const EventBits_t bits =
+      xEventGroupWaitBits(s_event_group, GOT_IP_BIT, pdFALSE, pdFALSE,
+                          pdMS_TO_TICKS(ARIDLINK_SEC_TO_MS(10)));
   if (bits & GOT_IP_BIT) {
     ESP_LOGI(TAG, "IP received successfully!");
   } else {
