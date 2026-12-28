@@ -3,6 +3,9 @@
 
 #include "stddef.h"
 
+#define STANDARD_IMEI_LENGTH             15
+#define STANDARD_IMEI_LENGTH_W_NULTERM   (STANDARD_IMEI_LENGTH + 1)
+
 // macros
 #define ARIDLINK_SEC_TO_MS(x)   ((x) * 1000UL)
 #define ARIDLINK_MIN_TO_MS(x)   ((x) * 60UL * 1000UL)
