@@ -32,6 +32,13 @@ endmenu
 
 menu "AridLink Development Tools"
 
+    menu "AridLink Irrigation Manager Development Attributes"
+
+        config ALIM_DEVELOPMENT_HOSTNAME
+            string "AridLink Irrigation Manager hostname for use during development"
+
+    endmenu
+
     menu "MEMLOG Task"
 
         config MEMLOG_TASK_ENABLED

@@ -34,7 +34,7 @@ esp_err_t fetch_schedule_from_alim(const char *auth_header, char *out_buf,
 
   // the esp_http_client configuration
   const esp_http_client_config_t config = {
-      .url = "https://alim-development-server.twinknet.uk/api/schedule",
+    .url = "https://" CONFIG_ALIM_DEVELOPMENT_HOSTNAME "/api/schedule",
       .method = HTTP_METHOD_GET,
       .timeout_ms = 10000,
       .crt_bundle_attach = esp_crt_bundle_attach};
