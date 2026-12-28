@@ -37,6 +37,9 @@ menu "AridLink Development Tools"
         config ALIM_DEVELOPMENT_HOSTNAME
             string "AridLink Irrigation Manager hostname for use during development"
 
+        config DEVELOPMENT_DEVICE_ACTIVATION_CODE
+            string "Device activation code for use during development (hex, 128 chars)"
+
     endmenu
 
     menu "MEMLOG Task"
