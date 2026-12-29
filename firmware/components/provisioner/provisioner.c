@@ -100,15 +100,16 @@ Provisioning_Status_T provision_device(void) {
 
   // convert dar struct to json string
   char dar_json[512] = {0};
-  const Provisioning_Status_T dar_to_json_result =
+  const int dar_to_json_result =
       convert_dar_to_json(&dar, dar_json, sizeof(dar_json));
-  if (dar_to_json_result != PROVISIONING_OK) {
+  if (dar_to_json_result <= 0 || dar_to_json_result >= (int)sizeof(dar_json)) {
+    ESP_LOGE(TAG, "Failed to convert DAR to JSON");
     return dar_to_json_result;
   }
 
   // submit device activation request
   const Provisioning_Status_T dar_submission_status =
-      request_device_activation(dar_json, sizeof(dar_json));
+      request_device_activation(dar_json, (size_t)dar_to_json_result);
   if (dar_submission_status != PROVISIONING_OK) {
     return dar_submission_status;
   }
