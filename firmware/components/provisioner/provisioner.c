@@ -64,3 +64,42 @@ cleanup:
   }
   return return_value;
 }
+
+Provisioning_Status_T provision_device(void) {
+
+  // check if the device is provisioned
+  bool provisioning_state = false;
+  get_provisioning_state(&provisioning_state);
+  if (provisioning_state) {
+    return PROVISIONING_OK;
+  }
+
+  // if it's not provisioned, generate a login secret
+  if (generate_login_secret_and_store_in_nvs() != KEYGEN_OK) {
+    return PROVISIONING_NVS_FAILURE;
+  }
+
+  // generate device activation request
+  DAR_t dar = {0};
+  const Provisioning_Status_T dar_result = generate_dar(&dar);
+  if (dar_result != PROVISIONING_OK) {
+    return dar_result;
+  }
+
+  // convert dar struct to json string
+  char dar_json[512] = {0};
+  const Provisioning_Status_T dar_to_json_result =
+      convert_dar_to_json(&dar, dar_json, sizeof(dar_json));
+  if (dar_to_json_result != PROVISIONING_OK) {
+    return dar_to_json_result;
+  }
+
+  // submit device activation request
+  const Provisioning_Status_T dar_submission_status =
+      request_device_activation(dar_json, sizeof(dar_json));
+  if (dar_submission_status != PROVISIONING_OK) {
+    return dar_submission_status;
+  }
+
+  return PROVISIONING_OK;
+}
