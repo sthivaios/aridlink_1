@@ -25,7 +25,7 @@ typedef struct {
   char login_secret[CONFIG_LOGIN_SECRET_LENGTH * 2 + 1];
 } DAR_t;
 
-Keygen_Status_T get_provisioning_state(bool *provisioned_state);
+Provisioning_Status_T get_provisioning_state(bool *provisioned_state);
 
 Keygen_Status_T generate_login_secret_and_store_in_nvs(void);
 
