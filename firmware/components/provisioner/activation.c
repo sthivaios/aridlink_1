@@ -84,7 +84,7 @@ Provisioning_Status_T request_device_activation(const char *dar_json,
 
   // the esp_http_client configuration
   const esp_http_client_config_t config = {
-      .url = "https://" CONFIG_ALIM_DEVELOPMENT_HOSTNAME "/api/schedule",
+      .url = "https://" CONFIG_ALIM_DEVELOPMENT_HOSTNAME "/api/activate",
       .method = HTTP_METHOD_POST,
       .timeout_ms = 10000,
       .crt_bundle_attach = esp_crt_bundle_attach};
