@@ -74,13 +74,11 @@ void app_main(void) {
   esp_event_loop_create_default();
   lte_init();
 
-  // CHECK IF PROVISIONED
-  bool provisioned_state = false;
-  Provisioning_Status_T err = get_provisioning_state(&provisioned_state);
-  if (!provisioned_state) {
-    ESP_LOGE(TAG, "UNPROVISIONED");
-    vTaskDelete(NULL);
-  }
+  // provision device
+  if (provision_device() != PROVISIONING_OK) {
+    ESP_LOGE(TAG, "FATAL: FAILED TO PROVISION DEVICE - HARD RESETTING...");
+    abort();
+  };
 
 #ifdef CONFIG_MEMLOG_TASK_ENABLED
   init_telemetry_uart();
