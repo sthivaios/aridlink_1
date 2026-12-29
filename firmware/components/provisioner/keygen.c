@@ -22,6 +22,7 @@
 #include "esp_random.h"
 #include "include/provisioner.h"
 #include "nvs.h"
+#include "internal.h"
 
 static const char *TAG = "provisioner_key_generation";
 

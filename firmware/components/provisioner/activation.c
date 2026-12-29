@@ -23,6 +23,7 @@
 #include "esp_log.h"
 #include "lte.h"
 #include "provisioner.h"
+#include "internal.h"
 
 #include <sdkconfig.h>
 
