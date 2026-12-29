@@ -20,6 +20,7 @@
 #include "internal.h"
 
 #include "esp_log.h"
+#include "lte.h"
 #include "nvs.h"
 
 static const char *TAG = "provisioner";
@@ -79,6 +80,15 @@ Provisioning_Status_T provision_device(void) {
   // if it's not provisioned, generate a login secret
   if (generate_login_secret_and_store_in_nvs() != KEYGEN_OK) {
     return PROVISIONING_NVS_FAILURE;
+  }
+
+  // wake the modem up
+  modem_wakeup_or_sleep(true);
+
+  // connect to lte
+  ESP_LOGI(TAG, "Calling lte_connect()");
+  if (lte_connect() != LTE_CONNECTED_SUCCESSFULLY) {
+    return PROVISIONING_MODEM_ISSUE;
   }
 
   // generate device activation request
