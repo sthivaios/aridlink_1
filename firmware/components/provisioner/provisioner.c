@@ -92,6 +92,7 @@ Provisioning_Status_T provision_device(void) {
   }
 
   // generate device activation request
+  ESP_LOGI(TAG, "Generating device activation request (DAR)...");
   DAR_t dar = {0};
   const Provisioning_Status_T dar_result = generate_dar(&dar);
   if (dar_result != PROVISIONING_OK) {
@@ -108,6 +109,8 @@ Provisioning_Status_T provision_device(void) {
   }
 
   // submit device activation request
+  ESP_LOGI(TAG, "Submitting device activation request to the AridLink "
+                "Irrigation Manager...");
   const Provisioning_Status_T dar_submission_status =
       request_device_activation(dar_json, (size_t)dar_to_json_result);
   if (dar_submission_status != PROVISIONING_OK) {
