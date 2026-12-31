@@ -58,22 +58,24 @@ void irrigation_scheduler(void *pvParameters) {
   static const char *TASK_TAG = "irrigation_scheduler_task";
 
   // attempt to unload into ram three times
-  int attempts_to_unload = 0;
-  while (scheduler_unload_nvs_into_ram() != ESP_OK) {
-    attempts_to_unload++;
-    if (attempts_to_unload > 3) {
-      ESP_LOGE(
-          TASK_TAG,
-          "FATAL ERROR: COULD NOT UNLOAD SCHEDULE FROM NVS! HARD RESET...");
+  for (int attempt = 1;; attempt++) {
+    const Unload_Schedule_Into_RAM_Status_t status = scheduler_unload_nvs_into_ram();
+    if (status == UNLOAD_SCHEDULE_INTO_RAM_SUCCESS ||
+        status == UNLOAD_SCHEDULE_INTO_RAM_NVS_UNPOPULATED) {
+      break;
+        }
+    if (attempt == 3) {
+      ESP_LOGE(TASK_TAG, "Could not load schedule from NVS, resetting");
       abort();
     }
+    vTaskDelay(pdMS_TO_TICKS(500));
   }
 
   // ReSharper disable once CppDFAEndlessLoop
   for (;;) {
     if (scheduler_get_schedule_changed()) {
       // attempt to unload into ram three times
-      attempts_to_unload = 0;
+      int attempts_to_unload = 0;
       while (scheduler_unload_nvs_into_ram() != ESP_OK) {
         attempts_to_unload++;
         if (attempts_to_unload > 3) {
@@ -93,10 +95,12 @@ void irrigation_scheduler(void *pvParameters) {
     time_t now;
     time(&now);
 
-    const Irrigation_Schedule_t *global_parsed_schedule = scheduler_get_irrigation_sched_array_pointer();
+    const Irrigation_Schedule_t *global_parsed_schedule =
+        scheduler_get_irrigation_sched_array_pointer();
 
     for (int i = 0; i < scheduler_get_parsed_schedule_length(); i++) {
-      const Irrigation_Window_t irrigation_window = (*global_parsed_schedule)[i];
+      const Irrigation_Window_t irrigation_window =
+          (*global_parsed_schedule)[i];
       const time_t irrigation_timestamp =
           parse_into_timestamp(irrigation_window, now);
 
