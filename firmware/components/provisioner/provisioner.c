@@ -71,6 +71,40 @@ cleanup:
   return return_value;
 }
 
+static Provisioning_Status_T set_provisioning_state(bool
+  new_provisioned_state) {
+  nvs_handle_t nvs_handle;
+  bool nvs_opened = false;
+  Provisioning_Status_T return_value = PROVISIONING_OK;
+
+  const esp_err_t nvs_open_result =
+      nvs_open("provisioning", NVS_READWRITE, &nvs_handle);
+  if (nvs_open_result != ESP_OK) {
+    ESP_LOGE(TAG, "Failed to write provisioning state (NVS ERROR)");
+    return_value = PROVISIONING_NVS_FAILURE;
+    goto cleanup;
+  }
+  nvs_opened = true;
+
+  if (nvs_set_u8(nvs_handle, "provisioned", new_provisioned_state) !=
+      ESP_OK) {
+    ESP_LOGE(TAG, "Failed to write provisioning state (NVS ERROR)");
+    return_value = PROVISIONING_NVS_FAILURE;
+    goto cleanup;
+  }
+
+  if (nvs_commit(nvs_handle) != ESP_OK) {
+    ESP_LOGE(TAG, "Failed to write provisioning state (NVS ERROR)");
+    return_value = PROVISIONING_NVS_FAILURE;
+  }
+
+cleanup:
+  if (nvs_opened) {
+    nvs_close(nvs_handle);
+  }
+  return return_value;
+}
+
 Provisioning_Status_T provision_device(void) {
 
   // check if the device is provisioned
