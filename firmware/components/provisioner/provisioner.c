@@ -74,15 +74,25 @@ cleanup:
 Provisioning_Status_T provision_device(void) {
 
   // check if the device is provisioned
+  ESP_LOGI(TAG, "Checking provisioning state...");
   bool provisioning_state = false;
-  get_provisioning_state(&provisioning_state);
+  if (get_provisioning_state(&provisioning_state) != PROVISIONING_OK) {
+    return PROVISIONING_NVS_FAILURE;
+  }
   if (provisioning_state) {
-    return PROVISIONING_OK;
+    return PROVISIONING_ALREADY_PROVISIONED;
   }
 
   // if it's not provisioned, generate a login secret
-  if (generate_login_secret_and_store_in_nvs() != KEYGEN_OK) {
+  bool login_secret_exists = false;
+  if (check_whether_login_secret_exists(&login_secret_exists) != KEYGEN_OK) {
     return PROVISIONING_NVS_FAILURE;
+  }
+
+  if (!login_secret_exists) {
+    if (generate_login_secret_and_store_in_nvs() != KEYGEN_OK) {
+      return PROVISIONING_NVS_FAILURE;
+    }
   }
 
   // wake the modem up
