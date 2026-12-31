@@ -77,8 +77,13 @@ Unload_Schedule_Into_RAM_Status_t scheduler_unload_nvs_into_ram() {
 
   // get schedule json string from nvs
   size_t len = sizeof(current_schedule_json);
-  if (nvs_get_str(handle, "current_sched", current_schedule_json, &len) !=
-      ESP_OK) {
+  const esp_err_t get_schedule_from_nvs_result =
+      nvs_get_str(handle, "current_sched", current_schedule_json, &len);
+  if (get_schedule_from_nvs_result == ESP_ERR_NVS_NOT_FOUND) {
+    return_value = UNLOAD_SCHEDULE_INTO_RAM_NVS_UNPOPULATED;
+    goto cleanup;
+  }
+  if (get_schedule_from_nvs_result != ESP_OK) {
     ESP_LOGE(TASK_TAG, "Cannot load schedule from NVS!");
     return_value = UNLOAD_SCHEDULE_INTO_RAM_NVS_FAILED;
     goto cleanup;
