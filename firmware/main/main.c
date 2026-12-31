@@ -75,9 +75,19 @@ void app_main(void) {
   lte_init();
 
   // provision device
-  if (provision_device() != PROVISIONING_OK) {
+  const Provisioning_Status_T provisioning_results = provision_device();
+  if (provisioning_results == PROVISIONING_ALREADY_PROVISIONED) {
+    ESP_LOGI(TAG, "Device already provisioned on server: %s",
+             CONFIG_ALIM_DEVELOPMENT_HOSTNAME);
+  } else if (provisioning_results != PROVISIONING_OK) {
     ESP_LOGE(TAG, "FATAL: FAILED TO PROVISION DEVICE - HARD RESETTING...");
     abort();
+  } else {
+    ESP_LOGW(TAG, "------------------------------------------------");
+    ESP_LOGW(TAG, "ACTIVATION SUCCESSFUL ON SERVER: %s",
+             CONFIG_ALIM_DEVELOPMENT_HOSTNAME);
+    ESP_LOGI(TAG, "REBOOTING...");
+    esp_restart();
   };
 
 #ifdef CONFIG_MEMLOG_TASK_ENABLED
