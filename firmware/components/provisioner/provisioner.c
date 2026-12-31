@@ -47,8 +47,11 @@ Provisioning_Status_T get_provisioning_state(bool *provisioned_state) {
   nvs_opened = true;
 
   uint8_t provisioned_state_from_nvs;
-  if (nvs_get_u8(nvs_handle, "device_is_provisioned",
-                 &provisioned_state_from_nvs) != ESP_OK) {
+  const esp_err_t result = nvs_get_u8(nvs_handle, "provisioned",
+                                      &provisioned_state_from_nvs);
+  if (result == ESP_ERR_NVS_NOT_FOUND) {
+    provisioned_state_from_nvs = 0;
+  } else if (result != ESP_OK) {
     ESP_LOGE(TAG, "Failed to get value from NVS session.");
     return_value = PROVISIONING_NVS_FAILURE;
     *provisioned_state = false;
