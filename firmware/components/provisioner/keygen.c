@@ -26,6 +26,56 @@
 
 static const char *TAG = "provisioner_key_generation";
 
+Keygen_Status_T check_whether_login_secret_exists(bool *login_secret_exists) {
+  // cleanup values (see cleanup label)
+  Keygen_Status_T return_value = KEYGEN_OK;
+  bool nvs_opened = false;
+
+  *login_secret_exists = false;
+  size_t login_secret_size = CONFIG_LOGIN_SECRET_LENGTH * 2 + 1;
+
+  // create a new nvs handle
+  nvs_handle_t nvs_handle;
+
+  // attempt to open nvs session
+  const esp_err_t nvs_open_result =
+      nvs_open("provisioner", NVS_READONLY, &nvs_handle);
+  if (nvs_open_result == ESP_ERR_NVS_NOT_FOUND) {
+    goto cleanup;
+  }
+  if (nvs_open_result != ESP_OK) {
+    return_value = KEYGEN_NVS_FAILURE;
+    goto cleanup;
+  }
+  nvs_opened = true; // mark nvs as opened so cleanup knows to close it
+
+  // attempt to get the login secret
+  const esp_err_t nvs_get_result =
+      nvs_get_str(nvs_handle, "login_secret", NULL, &login_secret_size);
+  if (nvs_get_result == ESP_ERR_NVS_NOT_FOUND) {
+    goto cleanup;
+  }
+  if (nvs_get_result != ESP_OK) {
+    return_value = KEYGEN_NVS_FAILURE;
+    goto cleanup;
+  }
+
+  if (login_secret_size != CONFIG_LOGIN_SECRET_LENGTH * 2 + 1) {
+    ESP_LOGE(TAG, "Login secret size mismatch. Will treat as invalid.");
+    return_value = KEYGEN_OK;
+  } else {
+    *login_secret_exists = true;
+  }
+
+cleanup:
+  // close nvs if it was opened
+  if (nvs_opened) {
+    nvs_close(nvs_handle);
+  }
+  // return the return value
+  return return_value;
+}
+
 Keygen_Status_T generate_login_secret_and_store_in_nvs(void) {
   // cleanup values (see cleanup label)
   Provisioning_Status_T return_value = KEYGEN_OK;
