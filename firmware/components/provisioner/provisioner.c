@@ -133,7 +133,6 @@ Provisioning_Status_T provision_device(void) {
   modem_wakeup_or_sleep(true);
 
   // connect to lte
-  ESP_LOGI(TAG, "Calling lte_connect()");
   if (lte_connect() != LTE_CONNECTED_SUCCESSFULLY) {
     return PROVISIONING_MODEM_ISSUE;
   }
@@ -152,7 +151,7 @@ Provisioning_Status_T provision_device(void) {
       convert_dar_to_json(&dar, dar_json, sizeof(dar_json));
   if (dar_to_json_result <= 0 || dar_to_json_result >= (int)sizeof(dar_json)) {
     ESP_LOGE(TAG, "Failed to convert DAR to JSON");
-    return dar_to_json_result;
+    return PROVISIONING_INVALID_ARGUMENT;
   }
 
   // submit device activation request
@@ -164,5 +163,8 @@ Provisioning_Status_T provision_device(void) {
     return dar_submission_status;
   }
 
+  if (set_provisioning_state(true) != PROVISIONING_OK) {
+    return PROVISIONING_NVS_FAILURE;
+  }
   return PROVISIONING_OK;
 }
