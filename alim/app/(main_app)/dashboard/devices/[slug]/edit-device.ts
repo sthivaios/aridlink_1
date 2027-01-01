@@ -22,3 +22,11 @@ export async function editDevice(
     },
   });
 }
+
+export async function deviceDelete(imei: string) {
+  return prisma.device.delete({
+    where: {
+      imei: imei,
+    },
+  });
+}

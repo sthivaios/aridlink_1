@@ -17,8 +17,8 @@ async function Page({ params }: { params: Promise<{ slug: string }> }) {
 
   if (error || data == null) {
     return (
-      <ErrorCard title="Schedule not found">
-        <p>The requested CSP could not be found.</p>
+      <ErrorCard title="Device not found">
+        <p>The requested device could not be found.</p>
       </ErrorCard>
     );
   }

@@ -17,7 +17,6 @@
  * along with AridLink 1 Firmware. If not, see <https://www.gnu.org/licenses/>.f
  */
 
-#include "memlog.h"
 #include "alim.h"
 #include "driver/gpio.h"
 #include "esp_app_desc.h"
@@ -26,8 +25,10 @@
 #include "esp_netif.h"
 #include "esp_sntp.h"
 #include "lte.h"
+#include "memlog.h"
 #include "nvs_flash.h"
 #include "portmacro.h"
+#include "provisioner.h"
 #include "scheduler.h"
 #include "valve_control.h"
 
@@ -72,6 +73,22 @@ void app_main(void) {
   esp_netif_init();
   esp_event_loop_create_default();
   lte_init();
+
+  // provision device
+  const Provisioning_Status_T provisioning_results = provision_device();
+  if (provisioning_results == PROVISIONING_ALREADY_PROVISIONED) {
+    ESP_LOGI(TAG, "Device already provisioned on server: %s",
+             CONFIG_ALIM_DEVELOPMENT_HOSTNAME);
+  } else if (provisioning_results != PROVISIONING_OK) {
+    ESP_LOGE(TAG, "FATAL: FAILED TO PROVISION DEVICE - HARD RESETTING...");
+    abort();
+  } else {
+    ESP_LOGW(TAG, "------------------------------------------------");
+    ESP_LOGW(TAG, "ACTIVATION SUCCESSFUL ON SERVER: %s",
+             CONFIG_ALIM_DEVELOPMENT_HOSTNAME);
+    ESP_LOGI(TAG, "REBOOTING...");
+    esp_restart();
+  };
 
 #ifdef CONFIG_MEMLOG_TASK_ENABLED
   init_telemetry_uart();

@@ -10,6 +10,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ---
 
 ## [Unreleased]
+### Added
+- Automatic device activation with AridLink Irrigation Manager
+
+### Fixes
+- Fixed scheduler bug where the device would get stuck in a boot loop if the local schedule was unpopulated
+
 ### Changed
 - Separated parts of the firmware into ESP-IDF components (lte, alim, scheduler, valve_control, etc.)
 - Bumped required ESP-IDF version from 6.0.2 to 6.1.1

@@ -4,21 +4,43 @@ menu "AridLink Configuration"
         int "ALIM Response buffer size (bytes)"
         default 2048
 
-    config ARIDLINK_AWS_ENDPOINT
-        string "AWS IoT Endpoint"
-        default ""
+    config LOGIN_SECRET_LENGTH
+        int "Login secret length (bytes)"
+        default 64
+        help
+            As this is a hexadecimal string, the length in characters is double the bytes.
+            For example, for 128 characters, you should use a length of 64 bytes.
+            WARNING: This must match the setting in ALIM. A shorter or longer key will be rejected by the server and the device will be unable to get itself activated.
 
-    config PPP_CONN_MAX_RETRY
-        int "PPP over LTE max retries"
-        default 3
+endmenu
 
-    config LTE_MODEM_UART_BAUD_RATE
-        int "LTE modem UART baud rate"
-        default 115200
+menu "AridLink Networking Configuration"
+
+    menu "LTE Modem"
+
+        config PPP_CONN_MAX_RETRY
+                    int "PPP over LTE max retries"
+                    default 3
+
+        config LTE_MODEM_UART_BAUD_RATE
+            int "LTE modem UART baud rate"
+            default 115200
+
+    endmenu
 
 endmenu
 
 menu "AridLink Development Tools"
+
+    menu "AridLink Irrigation Manager Development Attributes"
+
+        config ALIM_DEVELOPMENT_HOSTNAME
+            string "AridLink Irrigation Manager hostname for use during development"
+
+        config DEVELOPMENT_DEVICE_ACTIVATION_CODE
+            string "Device activation code for use during development (hex, 128 chars)"
+
+    endmenu
 
     menu "MEMLOG Task"
 

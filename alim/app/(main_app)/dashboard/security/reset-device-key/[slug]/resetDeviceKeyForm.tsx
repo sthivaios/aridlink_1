@@ -11,7 +11,7 @@ import { Device, ScheduleProfile } from "@/lib/generated/prisma/client";
 import { tryCatch } from "@/lib/try-catch";
 import { resetDeviceKey } from "@/app/(main_app)/dashboard/security/reset-device-key/[slug]/reset-device-key";
 import { toast } from "sonner";
-import { DeviceKeyDialog } from "@/app/(main_app)/dashboard/devices/new/keyDialog";
+import { DeviceActivationCodeDialog } from "@/app/(main_app)/dashboard/devices/new/keyDialog";
 import { redirect } from "next/navigation";
 import { Checkbox } from "@/components/ui/checkbox";
 
@@ -137,11 +137,11 @@ function ResetDeviceKeyForm(props: {
           Reset authorization key
         </Button>
       </div>
-      <DeviceKeyDialog
+      <DeviceActivationCodeDialog
         open={showKey}
         imei={props.device.imei}
         onOpenChange={keyDialogOpenChange}
-        device_key={key}
+        activationCode={key}
         closeDialogCallback={() => {
           setShowKey(false);
           setKey("");
